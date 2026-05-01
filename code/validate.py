@@ -3,7 +3,6 @@
 Quick validation script to test pipeline structure without API calls.
 """
 import sys
-import os
 
 # Test imports
 try:

@@ -116,11 +116,15 @@ class SupportTicketAgent:
         except Exception as e:
             logger.error(f"[ERR] Error processing ticket {ticket_id}: {e}")
             return {
-                "status": "escalated",
-                "product_area": "General Support",
-                "response": "Error processing ticket. Please escalate to support.",
-                "justification": str(e),
-                "request_type": "product_issue"
+                "ticket_id": ticket_id,
+                "ticket_index": index,
+                "resolution": "Error processing ticket. Please escalate to support.",
+                "source_doc": "error_handler",
+                "confidence": 0.0,
+                "escalation_needed": True,
+                "validation_score": 0.0,
+                "validation_recommendation": "escalate",
+                "error": str(e)
             }
     
     def process_batch(self, tickets: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

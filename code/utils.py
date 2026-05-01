@@ -4,7 +4,6 @@ Utility functions: CSV I/O, logging, data validation.
 import csv
 import json
 import logging
-from pathlib import Path
 from typing import List, Dict, Any
 import pandas as pd
 
@@ -21,7 +20,7 @@ def read_input_csv(filepath: str) -> List[Dict[str, Any]]:
         df = pd.read_csv(filepath).fillna("")
         tickets = df.to_dict('records')
         logger.info(f"[OK] Loaded {len(tickets)} tickets from {filepath}")
-        return tickets
+        return tickets #type:ignore
     except Exception as e:
         logger.error(f"[ERR] Error reading CSV: {e}")
         return []
@@ -29,7 +28,7 @@ def read_input_csv(filepath: str) -> List[Dict[str, Any]]:
 def write_output_csv(
     output_filepath: str,
     results: List[Dict[str, Any]],
-    input_df: pd.DataFrame = None
+    input_df: pd.DataFrame|None = None
 ) -> bool:
     """
     Write results to output CSV with required columns per problem_statement.md.
@@ -113,7 +112,7 @@ def log_execution(
     ticket_id: Any,
     stage: str,
     result: Dict[str, Any],
-    timestamp: str = None
+    timestamp: str|None = None
 ) -> None:
     """Log agent execution details."""
     logger.info(f"[{ticket_id}] {stage}: {result.get('status', 'ok')}")

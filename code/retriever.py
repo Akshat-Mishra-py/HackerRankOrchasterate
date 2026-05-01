@@ -2,12 +2,9 @@
 Retrieval system using ChromaDB for semantic search over documentation.
 Indexes all markdown files in data/ and retrieves relevant chunks for queries.
 """
-import os
-import json
 from pathlib import Path
 from typing import List, Dict, Any
 import chromadb
-from chromadb.config import Settings
 
 from config import CHROMA_DB_PATH, CHROMA_COLLECTION_NAME, TOP_K_DOCS, DATA_DIR
 
@@ -17,7 +14,6 @@ class DocumentRetriever:
     def __init__(self, reset: bool = False):
         """Initialize Chroma client and collection."""
         self.client = chromadb.PersistentClient(path=CHROMA_DB_PATH)
-        self.collection = None
         self.docs_indexed = 0
         
         # Reset if requested (useful for fresh indexing)
@@ -124,7 +120,7 @@ class DocumentRetriever:
             chunks.append(text[i:i + chunk_size])
         return chunks
     
-    def retrieve(self, query: str, top_k: int = None) -> List[Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int|None = None) -> List[Dict[str, Any]]:
         """
         Retrieve top-k most relevant documents for a query.
         
@@ -157,7 +153,7 @@ class DocumentRetriever:
         
         return formatted
     
-    def retrieve_by_domain(self, query: str, domain: str, top_k: int = None) -> List[Dict[str, Any]]:
+    def retrieve_by_domain(self, query: str, domain: str, top_k: int|None = None) -> List[Dict[str, Any]]:
         """
         Retrieve documents filtered by domain (claude, hackerrank, visa).
         """

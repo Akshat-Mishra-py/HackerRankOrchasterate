@@ -2,7 +2,6 @@
 Generate Index.md from markdown files in data/
 Scans all .md files and creates a descriptive index with relative paths.
 """
-import os
 from pathlib import Path
 
 def generate_index():
@@ -41,7 +40,7 @@ def generate_index():
         f.write("\n**Last updated:** Auto-generated\n")
         f.write("".join(index_entries))
     
-    print(f"[OK] Generated data/Index.md with {len(md_files)} documents")
+    print(f"[OK] Generated data/Index.md with {len(md_files)} documents") # type: ignore
 
 if __name__ == "__main__":
     generate_index()

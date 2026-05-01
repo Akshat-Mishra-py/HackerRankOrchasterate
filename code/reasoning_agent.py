@@ -4,10 +4,9 @@ Lightweight decision engine to guide retrieval strategy.
 """
 import json
 import re
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 from anthropic import Anthropic
 from langchain_google_genai import ChatGoogleGenerativeAI
-from types import SimpleNamespace
 
 from config import ANTHROPIC_API_KEY, MODEL, REASONING_PROMPT, GEMINI_API_KEY
 

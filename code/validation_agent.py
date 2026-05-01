@@ -5,7 +5,6 @@ Final guardrail before output.
 import json
 import re
 from typing import Dict, Any
-from types import SimpleNamespace
 from anthropic import Anthropic
 from langchain_google_genai import ChatGoogleGenerativeAI
 from config import ANTHROPIC_API_KEY, MODEL, VALIDATION_PROMPT, GEMINI_API_KEY

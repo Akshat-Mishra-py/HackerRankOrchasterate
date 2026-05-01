@@ -6,7 +6,6 @@ import json
 import re
 from typing import Dict, Any, List
 from langchain_google_genai import ChatGoogleGenerativeAI
-from types import SimpleNamespace
 from anthropic import Anthropic
 
 from config import ANTHROPIC_API_KEY, MODEL, RESOLUTION_PROMPT, GEMINI_API_KEY

@@ -16,7 +16,6 @@ Usage:
 import sys
 import argparse
 import logging
-from pathlib import Path
 
 # Setup logging
 logging.basicConfig(
