@@ -8,8 +8,9 @@ load_dotenv()
 
 # API Configuration
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-MODEL = "claude-3-5-sonnet-20241022"  # Fast, accurate Claude model
+GEMINI_API_KEY = os.getenv("GEMINI_API")
+# MODEL = "claude-3-5-sonnet-20241022"  # Fast, accurate Claude model
+MODEL = "gemini-3.1-flash-lite-preview"  # Fast, accurate gemini model
 
 # Chroma DB
 CHROMA_DB_PATH = os.getenv("CHROMA_DB_PATH", "./chroma_db")
@@ -27,7 +28,7 @@ TOP_K_DOCS = 5
 RETRIEVAL_METHOD = "chromadb"  # or "bm25"
 
 # REASONING AGENT PROMPT
-REASONING_PROMPT = """Analyze this support ticket and classify it.
+REASONING_PROMPT= """Analyze this support ticket and classify it.
 
 Ticket: {ticket_text}
 

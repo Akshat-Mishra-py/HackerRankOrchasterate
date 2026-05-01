@@ -5,16 +5,19 @@ Core answer-generation engine.
 import json
 import re
 from typing import Dict, Any, List
+from langchain_google_genai import ChatGoogleGenerativeAI
+from types import SimpleNamespace
 from anthropic import Anthropic
 
-from config import ANTHROPIC_API_KEY, MODEL, RESOLUTION_PROMPT
+from config import ANTHROPIC_API_KEY, MODEL, RESOLUTION_PROMPT, GEMINI_API_KEY
 
 class ResolutionAgent:
     """Generates ticket resolutions using retrieved documentation."""
     
     def __init__(self):
-        self.client = Anthropic(api_key=ANTHROPIC_API_KEY)
+        # self.client = Anthropic(api_key=ANTHROPIC_API_KEY)
         self.model = MODEL
+        self.client = ChatGoogleGenerativeAI(google_api_key= GEMINI_API_KEY,model = self.model)
     
     def generate_resolution(
         self,
@@ -43,33 +46,23 @@ class ResolutionAgent:
         )
         
         try:
-            response = self.client.messages.create(
+            '''response = self.client.messages.create(
                 model=self.model,
                 max_tokens=1000,
                 temperature=0.3,  # Lower temp for deterministic output
                 messages=[
                     {"role": "user", "content": full_prompt}
                 ]
-            )
-            
-            text = response.content[0].text #type:ignore
-            
-            # Extract JSON from response
+            )'''
+            response = self.client.invoke(full_prompt)
+            text = response.content[0]["text"] #type:ignore
+            # Extract JSON
             json_match = re.search(r'\{.*\}', text, re.DOTALL)
             if json_match:
-                try:
-                    resolution = json.loads(json_match.group())
-                    return self._validate_resolution(resolution, context_docs)
-                except json.JSONDecodeError:
-                    # Try to clean up common issues
-                    cleaned = json_match.group().replace('\n', '').replace('\t', '')
-                    try:
-                        resolution = json.loads(cleaned)
-                        return self._validate_resolution(resolution, context_docs)
-                    except:
-                        pass
-            # If all JSON parsing fails, use fallback
-            return self._create_fallback_resolution(ticket_text, context_docs)
+                resolution = json.loads(json_match.group())
+                return self._validate_resolution(resolution, context_docs)
+            else:
+                return self._create_fallback_resolution(ticket_text, context_docs)
         
         except Exception as e:
             print(f"[ERR] Resolution generation error: {e}")

@@ -5,16 +5,18 @@ Final guardrail before output.
 import json
 import re
 from typing import Dict, Any
+from types import SimpleNamespace
 from anthropic import Anthropic
-
-from config import ANTHROPIC_API_KEY, MODEL, VALIDATION_PROMPT
+from langchain_google_genai import ChatGoogleGenerativeAI
+from config import ANTHROPIC_API_KEY, MODEL, VALIDATION_PROMPT, GEMINI_API_KEY
 
 class ValidationAgent:
     """Validates generated resolutions."""
     
     def __init__(self):
-        self.client = Anthropic(api_key=ANTHROPIC_API_KEY)
+        # self.client = Anthropic(api_key=ANTHROPIC_API_KEY)
         self.model = MODEL
+        self.client = ChatGoogleGenerativeAI(google_api_key= GEMINI_API_KEY,model = self.model)
     
     def validate(
         self,
@@ -37,6 +39,7 @@ class ValidationAgent:
         )
         
         try:
+            '''
             response = self.client.messages.create(
                 model=self.model,
                 max_tokens=500,
@@ -44,9 +47,9 @@ class ValidationAgent:
                 messages=[
                     {"role": "user", "content": prompt}
                 ]
-            )
-            
-            text = response.content[0].text
+            )'''
+            response =self.client.invoke(prompt)
+            text = response.content[0]["text"] #type:ignore
             
             # Extract JSON from response
             json_match = re.search(r'\{.*\}', text, re.DOTALL)

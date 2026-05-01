@@ -6,15 +6,19 @@ import json
 import re
 from typing import Dict, Any, Optional
 from anthropic import Anthropic
+from langchain_google_genai import ChatGoogleGenerativeAI
+from types import SimpleNamespace
 
-from config import ANTHROPIC_API_KEY, MODEL, REASONING_PROMPT
+from config import ANTHROPIC_API_KEY, MODEL, REASONING_PROMPT, GEMINI_API_KEY
 
 class ReasoningAgent:
     """Analyzes tickets to determine retrieval strategy."""
     
     def __init__(self):
-        self.client = Anthropic(api_key=ANTHROPIC_API_KEY)
+        # self.client = Anthropic(api_key=ANTHROPIC_API_KEY)
         self.model = MODEL
+        self.client = ChatGoogleGenerativeAI(google_api_key= GEMINI_API_KEY,model = self.model)
+
     
     def analyze_ticket(self, ticket_text: str) -> Dict[str, Any]:
         """
@@ -30,15 +34,17 @@ class ReasoningAgent:
         prompt = REASONING_PROMPT.format(ticket_text=ticket_text)
         
         try:
+            '''
             response = self.client.messages.create(
                 model=self.model,
                 max_tokens=500,
                 messages=[
                     {"role": "user", "content": prompt}
                 ]
-            )
-            
-            text = response.content[0].text
+            )'''
+            response = text = self.client.invoke(prompt)
+
+            text = response.content[0]["text"] #type:ignore
             
             # Extract JSON from response
             json_match = re.search(r'\{.*\}', text, re.DOTALL)
