@@ -52,18 +52,27 @@ class ResolutionAgent:
                 ]
             )
             
-            text = response.content[0].text
+            text = response.content[0].text #type:ignore
             
-            # Extract JSON
+            # Extract JSON from response
             json_match = re.search(r'\{.*\}', text, re.DOTALL)
             if json_match:
-                resolution = json.loads(json_match.group())
-                return self._validate_resolution(resolution, context_docs)
-            else:
-                return self._create_fallback_resolution(ticket_text, context_docs)
+                try:
+                    resolution = json.loads(json_match.group())
+                    return self._validate_resolution(resolution, context_docs)
+                except json.JSONDecodeError:
+                    # Try to clean up common issues
+                    cleaned = json_match.group().replace('\n', '').replace('\t', '')
+                    try:
+                        resolution = json.loads(cleaned)
+                        return self._validate_resolution(resolution, context_docs)
+                    except:
+                        pass
+            # If all JSON parsing fails, use fallback
+            return self._create_fallback_resolution(ticket_text, context_docs)
         
         except Exception as e:
-            print(f"✗ Resolution generation error: {e}")
+            print(f"[ERR] Resolution generation error: {e}")
             return self._create_fallback_resolution(ticket_text, context_docs)
     
     def _format_context(self, docs: List[Dict[str, Any]]) -> str:

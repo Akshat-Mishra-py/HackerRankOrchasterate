@@ -19,8 +19,10 @@ class ReasoningAgent:
     def analyze_ticket(self, ticket_text: str) -> Dict[str, Any]:
         """
         Analyze a ticket and determine:
-        - Primary domain (claude, hackerrank, visa)
-        - Category (billing, technical, account, features)
+        - Primary domain (claude, hackerrank, visa, none)
+        - Product area (specific category)
+        - Request type (product_issue, feature_request, bug, invalid)
+        - Should escalate (boolean)
         - Keywords for retrieval
         
         Returns structured analysis.
@@ -41,14 +43,22 @@ class ReasoningAgent:
             # Extract JSON from response
             json_match = re.search(r'\{.*\}', text, re.DOTALL)
             if json_match:
-                analysis = json.loads(json_match.group())
-                return analysis
-            else:
-                # Fallback: parse from text
-                return self._parse_fallback(ticket_text)
+                try:
+                    analysis = json.loads(json_match.group())
+                    return analysis
+                except json.JSONDecodeError:
+                    # Try to clean up common issues
+                    cleaned = json_match.group().replace('\n', '').replace('\t', '')
+                    try:
+                        analysis = json.loads(cleaned)
+                        return analysis
+                    except:
+                        pass
+            # If all JSON parsing fails, use fallback
+            return self._parse_fallback(ticket_text)
         
         except Exception as e:
-            print(f"✗ Reasoning agent error: {e}")
+            print(f"[ERR] Reasoning agent error: {e}")
             return self._parse_fallback(ticket_text)
     
     def _parse_fallback(self, ticket_text: str) -> Dict[str, Any]:
@@ -58,24 +68,31 @@ class ReasoningAgent:
         # Determine domain
         if any(word in ticket_lower for word in ["claude", "bedrock", "anthropic"]):
             domain = "claude"
+            product_area = "Claude AI Platform"
         elif any(word in ticket_lower for word in ["hackerrank", "interview", "test", "contest"]):
             domain = "hackerrank"
+            product_area = "HackerRank Platform"
         elif any(word in ticket_lower for word in ["visa", "payment", "card"]):
             domain = "visa"
+            product_area = "Visa Services"
         else:
-            domain = "claude"  # Default
+            domain = "none"
+            product_area = "General Support"
         
-        # Determine category
-        if any(word in ticket_lower for word in ["billing", "payment", "cost", "price", "charge"]):
-            category = "billing"
-        elif any(word in ticket_lower for word in ["error", "bug", "not working", "crash", "issue"]):
-            category = "technical"
-        elif any(word in ticket_lower for word in ["account", "access", "login", "password", "auth"]):
-            category = "account"
-        elif any(word in ticket_lower for word in ["feature", "how", "what", "can i"]):
-            category = "features"
+        # Determine request type
+        if any(word in ticket_lower for word in ["bug", "error", "not working", "crash", "issue", "problem"]):
+            request_type = "bug"
+        elif any(word in ticket_lower for word in ["feature", "request", "add", "suggest", "improve"]):
+            request_type = "feature_request"
+        elif any(word in ticket_lower for word in ["billing", "payment", "cost", "price", "charge", "refund"]):
+            request_type = "product_issue"
         else:
-            category = "other"
+            request_type = "product_issue"  # Default
+        
+        # Should escalate for sensitive topics
+        should_escalate = any(word in ticket_lower for word in [
+            "fraud", "security", "account access", "password", "sensitive", "urgent"
+        ])
         
         # Extract keywords (simple: longer words)
         words = ticket_text.split()
@@ -83,7 +100,9 @@ class ReasoningAgent:
         
         return {
             "primary_domain": domain,
-            "category": category,
+            "product_area": product_area,
+            "request_type": request_type,
+            "should_escalate": should_escalate,
             "keywords": keywords,
             "reasoning": "Fallback analysis"
         }

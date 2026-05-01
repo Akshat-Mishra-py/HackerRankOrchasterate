@@ -27,64 +27,51 @@ TOP_K_DOCS = 5
 RETRIEVAL_METHOD = "chromadb"  # or "bm25"
 
 # REASONING AGENT PROMPT
-REASONING_PROMPT = """You are a support ticket analyzer. Your job is to understand what the customer is asking about and predict what knowledge base documents would be most relevant to answer it.
-
-Given a support ticket, identify:
-1. The main product/service mentioned (Claude, HackerRank, Visa, etc.)
-2. The problem category (billing, technical, account, features, etc.)
-3. Key keywords that would help find relevant documentation
-
-Format your response as JSON:
-{
-  "primary_domain": "claude|hackerrank|visa",
-  "category": "billing|technical|account|features|other",
-  "keywords": ["keyword1", "keyword2", ...],
-  "reasoning": "brief explanation"
-}
-
-Ticket:
-{ticket_text}
-"""
-
-# RESOLUTION AGENT PROMPT
-RESOLUTION_PROMPT = """You are an expert support agent. Your role is to help customers by providing accurate, helpful answers based on provided documentation.
-
-Guidelines:
-1. Answer directly and clearly
-2. Cite your sources from the provided context
-3. If you're uncertain, suggest escalation to the support team
-4. Be concise (max 200 words)
-5. Maintain a professional, friendly tone
-
-Format your response as JSON:
-{
-  "resolution": "<your answer to the customer>",
-  "source_doc": "<which document(s) you used>",
-  "confidence": <0.0 to 1.0>,
-  "escalation_needed": false
-}
+REASONING_PROMPT = """Analyze this support ticket and classify it.
 
 Ticket: {ticket_text}
 
-Documentation Context:
-{context}
-"""
+Return ONLY a JSON object with these exact fields:
+{{
+  "primary_domain": "claude" or "hackerrank" or "visa" or "none",
+  "product_area": "brief category name",
+  "request_type": "product_issue" or "feature_request" or "bug" or "invalid",
+  "should_escalate": true or false,
+  "keywords": ["keyword1", "keyword2"],
+  "reasoning": "brief explanation"
+}}
+
+Be precise and use only the allowed values."""
+
+# RESOLUTION AGENT PROMPT
+RESOLUTION_PROMPT = """Provide a helpful answer to this support ticket using the documentation.
+
+Ticket: {ticket_text}
+
+Context: {context}
+
+Return ONLY a JSON object:
+{{
+  "resolution": "your answer here",
+  "source_doc": "source document name",
+  "confidence": 0.8,
+  "escalation_needed": false
+}}
+
+Be accurate and cite sources."""
 
 # VALIDATION PROMPT
-VALIDATION_PROMPT = """You are a quality assurance agent. Evaluate the following support resolution for:
-1. Accuracy (does it answer the question?)
-2. Clarity (is it understandable?)
-3. Citation validity (are sources real?)
-4. Hallucination risk (any made-up information?)
-
-Format your response as JSON:
-{
-  "quality_score": <0.0 to 1.0>,
-  "issues": ["issue1", "issue2"],
-  "recommendation": "approve|revise|escalate"
-}
+VALIDATION_PROMPT = """Evaluate this support resolution.
 
 Ticket: {ticket_text}
 Resolution: {resolution}
 Sources: {sources}
-"""
+
+Return ONLY a JSON object:
+{{
+  "quality_score": 0.8,
+  "issues": ["any issues found"],
+  "recommendation": "approve or escalate"
+}}
+
+Be critical but fair."""

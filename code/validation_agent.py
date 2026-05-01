@@ -48,16 +48,25 @@ class ValidationAgent:
             
             text = response.content[0].text
             
-            # Extract JSON
+            # Extract JSON from response
             json_match = re.search(r'\{.*\}', text, re.DOTALL)
             if json_match:
-                validation = json.loads(json_match.group())
-                return self._normalize_validation(validation)
-            else:
-                return self._create_default_validation()
+                try:
+                    validation = json.loads(json_match.group())
+                    return self._normalize_validation(validation)
+                except json.JSONDecodeError:
+                    # Try to clean up common issues
+                    cleaned = json_match.group().replace('\n', '').replace('\t', '')
+                    try:
+                        validation = json.loads(cleaned)
+                        return self._normalize_validation(validation)
+                    except:
+                        pass
+            # If all JSON parsing fails, use default
+            return self._create_default_validation()
         
         except Exception as e:
-            print(f"✗ Validation error: {e}")
+            print(f"[ERR] Validation error: {e}")
             return self._create_default_validation()
     
     def _normalize_validation(self, validation: Dict[str, Any]) -> Dict[str, Any]:

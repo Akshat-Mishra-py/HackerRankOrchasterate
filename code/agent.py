@@ -54,46 +54,61 @@ class SupportTicketAgent:
             analysis = self.reasoning_agent.analyze_ticket(ticket_text)
             domain = analysis.get("primary_domain", "claude")
             keywords = analysis.get("keywords", [])
-            logger.info(f"  → Domain: {domain}, Keywords: {keywords}")
+            product_area = analysis.get("product_area", "General Support")
+            request_type = analysis.get("request_type", "product_issue")
+            should_escalate = analysis.get("should_escalate", False)
+            reasoning = analysis.get("reasoning", "")
+            logger.info(f"  -> Domain: {domain}, Product Area: {product_area}, Request Type: {request_type}, Escalate: {should_escalate}")
             
             # Step 3: Retrieval - Get relevant docs
-            query = ticket.get("Subject", "") + " " + ticket.get("Issue", "")
+            query = f"{ticket.get('Subject', '')} {ticket.get('Issue', '')}"
             if domain in ["claude", "hackerrank", "visa"]:
                 context_docs = self.retriever.retrieve_by_domain(query, domain, top_k=5)
             else:
                 context_docs = self.retriever.retrieve(query, top_k=5)
             
-            logger.info(f"  → Retrieved {len(context_docs)} documents")
+            logger.info(f"  -> Retrieved {len(context_docs)} documents")
             
-            # Step 4: Resolution Agent - Generate answer
-            resolution = self.resolution_agent.generate_resolution(
-                ticket_text=ticket_text,
-                context_docs=context_docs,
-                subject=ticket.get("Subject", "")
-            )
+            # Step 4: Resolution Agent - Generate answer (only if not escalating)
+            if should_escalate:
+                resolution = {
+                    "resolution": "This ticket requires human review and has been escalated to our support team.",
+                    "source_doc": "",
+                    "confidence": 0.0,
+                    "escalation_needed": True
+                }
+                logger.info(f"  -> Escalated: {reasoning}")
+            else:
+                resolution = self.resolution_agent.generate_resolution(
+                    ticket_text=ticket_text,
+                    context_docs=context_docs,
+                    subject=ticket.get("Subject", "")
+                )
+                logger.info(f"  -> Generated resolution (confidence: {resolution.get('confidence', 0):.2f})")
             
-            logger.info(f"  → Generated resolution (confidence: {resolution.get('confidence', 0):.2f})")
+            # Step 5: Validation Agent - Check quality (only if not escalated)
+            if should_escalate:
+                validation = {"quality_score": 0.0, "issues": [], "recommendation": "escalate"}
+            else:
+                validation = self.validation_agent.validate(
+                    ticket_text=query[:500],
+                    resolution=resolution.get("resolution", "")[:500],
+                    sources=resolution.get("source_doc", "")[:200]
+                )
             
-            # Step 5: Validation Agent - Check quality
-            validation = self.validation_agent.validate(
-                ticket_text=query[:500],
-                resolution=resolution.get("resolution", "")[:500],
-                sources=resolution.get("source_doc", "")[:200]
-            )
-            
-            logger.info(f"  → Validation score: {validation.get('quality_score', 0):.2f}")
+            logger.info(f"  -> Validation score: {validation.get('quality_score', 0):.2f}")
             
             # Step 6: Compile result
+            status = "escalated" if should_escalate or resolution.get("escalation_needed", False) else "replied"
+            response = resolution.get("resolution", "")
+            justification = f"{reasoning}. Validation issues: {', '.join(validation.get('issues', []))}"
+            
             result = {
-                "ticket_id": ticket_id,
-                "ticket_index": index,
-                "resolution": resolution.get("resolution", ""),
-                "source_doc": resolution.get("source_doc", ""),
-                "confidence": resolution.get("confidence", 0.0),
-                "escalation_needed": resolution.get("escalation_needed", False),
-                "validation_score": validation.get("quality_score", 0.0),
-                "validation_recommendation": validation.get("recommendation", "escalate"),
-                "reasoning": analysis.get("reasoning", "")
+                "status": status,
+                "product_area": product_area,
+                "response": response,
+                "justification": justification,
+                "request_type": request_type
             }
             
             return result
@@ -101,15 +116,11 @@ class SupportTicketAgent:
         except Exception as e:
             logger.error(f"[ERR] Error processing ticket {ticket_id}: {e}")
             return {
-                "ticket_id": ticket_id,
-                "ticket_index": index,
-                "resolution": "Error processing ticket. Please escalate to support.",
-                "source_doc": "error_handler",
-                "confidence": 0.0,
-                "escalation_needed": True,
-                "validation_score": 0.0,
-                "validation_recommendation": "escalate",
-                "error": str(e)
+                "status": "escalated",
+                "product_area": "General Support",
+                "response": "Error processing ticket. Please escalate to support.",
+                "justification": str(e),
+                "request_type": "product_issue"
             }
     
     def process_batch(self, tickets: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -138,7 +149,7 @@ class SupportTicketAgent:
         logger.info(f"\n[OK] Completed all {total} tickets")
         return results
     
-    def run(self, input_csv: str = None, output_csv: str = None) -> bool:
+    def run(self, input_csv: str|None = None, output_csv: str|None = None) -> bool:
         """
         Full pipeline: read input, process all tickets, write output.
         
@@ -175,7 +186,7 @@ class SupportTicketAgent:
         success = write_output_csv(output_csv, results, input_df)
         
         if success:
-            logger.info(f"\n🎉 Results written to: {output_csv}")
+            logger.info(f"\n[OK] Results written to: {output_csv}")
         
         return success
 
