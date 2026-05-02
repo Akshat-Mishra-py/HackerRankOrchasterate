@@ -18,7 +18,7 @@ CHROMA_COLLECTION_NAME = "support_docs"
 
 # File paths
 DATA_DIR = "data"
-SUPPORT_ISSUES_DIR = "support_issues"
+SUPPORT_ISSUES_DIR = "support_tickets"
 OUTPUT_CSV = os.path.join(SUPPORT_ISSUES_DIR, "output.csv")
 SAMPLE_CSV = os.path.join(SUPPORT_ISSUES_DIR, "sample_support_tickets.csv")
 INPUT_CSV = os.path.join(SUPPORT_ISSUES_DIR, "support_tickets.csv")

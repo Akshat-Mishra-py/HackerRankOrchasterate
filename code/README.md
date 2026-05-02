@@ -32,25 +32,26 @@ This agent resolves customer support tickets by:
 ```
 support_tickets.csv
         ↓
-┌───────────────────────────────────────┐
-│  1. REASONING AGENT                   │  Analyze ticket → determine domain & keywords
+┌---------------------------------------┐
+│  1. REASONING AGENT                   │  Analyze ticket determine domain & keywords 
 │     (LLM classification)              │
-└────────────┬────────────────────────┘
+└------------┬--------------------------┘
              ↓
-┌───────────────────────────────────────┐
-│  2. RETRIEVAL PIPELINE                │  Search ChromaDB for relevant docs
+┌---------------------------------------┐
+│  2. RETRIEVAL PIPELINE                │  Search ChromaDB  
+|   for relevant docs                   |
 │     (ChromaDB + domain filter)        │
-└────────────┬────────────────────────┘
+└------------┬--------------------------┘
              ↓
-┌───────────────────────────────────────┐
+┌---------------------------------------┐
 │  3. RESOLUTION AGENT                  │  Generate answer + cite sources
 │     (Claude with few-shot examples)   │
-└────────────┬────────────────────────┘
+└------------┬--------------------------┘
              ↓
-┌───────────────────────────────────────┐
+┌---------------------------------------┐
 │  4. VALIDATION AGENT                  │  QA: accuracy, hallucination risk
 │     (LLM-based quality checking)      │
-└────────────┬────────────────────────┘
+└------------┬--------------------------┘
              ↓
       output.csv
 ```
@@ -61,24 +62,24 @@ support_tickets.csv
 
 ### Prerequisites
 - Python 3.9+
-- `ANTHROPIC_API_KEY` environment variable set
+- `GEMINI_API` environment variable set
 
 ### Installation
 
 ```bash
 # Install dependencies
-pip install -r code/requirements.txt
+pip install -r requirements.txt
 
-# Copy environment template
-cp .env.example .env
+# Copy environment template &
 # Add your ANTHROPIC_API_KEY to .env
+cp .env.example .env
 ```
 
 ### Configuration
 
 Edit `code/config.py` for:
 - API credentials
-- Model selection (Claude 3.5 Sonnet default)
+- Model selection (Gemini 3.1 Flash preview)
 - ChromaDB settings
 - Retrieval parameters
 
@@ -206,16 +207,16 @@ I-001,"Claude in Bedrock is available in multiple AWS regions...","amazon-bedroc
 
 ```
 code/
-├── main.py                    # Entry point (required by AGENTS.md)
-├── config.py                  # All configuration & prompts
-├── agent.py                   # Main orchestrator
-├── reasoning_agent.py         # Ticket analysis
-├── retriever.py               # ChromaDB indexing & search
-├── resolution_agent.py        # Answer generation
-├── validation_agent.py        # Quality checking
-├── utils.py                   # CSV I/O, logging
-├── generate_index.py          # Data indexing utility
-└── requirements.txt           # Dependencies
+├-- main.py                    # Entry point (required by AGENTS.md)
+├-- config.py                  # All configuration & prompts
+├-- agent.py                   # Main orchestrator
+├-- reasoning_agent.py         # Ticket analysis
+├-- retriever.py               # ChromaDB indexing & search
+├-- resolution_agent.py        # Answer generation
+├-- validation_agent.py        # Quality checking
+├-- utils.py                   # CSV I/O, logging
+├-- generate_index.py          # Data indexing utility
+└-- requirements.txt           # Dependencies
 ```
 
 ---
