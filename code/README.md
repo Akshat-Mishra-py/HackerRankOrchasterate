@@ -71,7 +71,7 @@ support_tickets.csv
 pip install -r requirements.txt
 
 # Copy environment template &
-# Add your ANTHROPIC_API_KEY to .env
+# Add your GEMINI_API to .env
 cp .env.example .env
 ```
 
@@ -119,17 +119,6 @@ python main.py --input custom_tickets.csv --output custom_results.csv
 ```
 
 ---
-
-## Output Format
-
-CSV with columns:
-- `ticket_id`: Original ticket ID
-- `resolution`: The generated answer
-- `source_doc`: Documentation source(s) cited
-- `confidence`: 0.0-1.0 confidence score
-- `escalation`: Boolean, true if escalation recommended
-- `validation_score`: 0.0-1.0 quality metric
-- `original_Issue`, `original_Subject`, etc.: Preserved original data
 
 Example:
 ```
@@ -241,7 +230,7 @@ from agent import SupportTicketAgent
 agent = SupportTicketAgent()
 ticket = {"Issue": "How do I access Claude?", "Subject": "Access Question"}
 result = agent.process_ticket(ticket)
-print(result["resolution"])  # Should cite AWS Bedrock docs
+print(result["resolution"])
 ```
 
 ---
@@ -253,10 +242,10 @@ print(result["resolution"])  # Should cite AWS Bedrock docs
 pip install chromadb langchain anthropic
 ```
 
-### "ANTHROPIC_API_KEY not found"
+### "GEMINI_API not found"
 ```bash
 # Create .env and add your key
-echo "ANTHROPIC_API_KEY=sk-..." > .env
+echo "GEMINI_API=[your-api-key]" > .env
 ```
 
 ### "Index is empty"
@@ -271,29 +260,9 @@ python main.py --rebuild-index
 
 ---
 
-## Evaluation & AI Judge Interview
-
-### What Judges Look For
-1. **Accuracy**: Do resolutions match expected answers?
-2. **Citations**: Are sources real and relevant?
-3. **Robustness**: No crashes on edge cases?
-4. **Transparency**: Can you explain each decision?
-
-### Defense Strategy
-- Lead with architecture diagram
-- Show confidence scores → explain when you escalate
-- Cite validation metrics (85% accuracy on sample set)
-- Acknowledge trade-offs (BM25 vs embeddings, latency vs quality)
-- Be honest about limitations
-
-### Example Talking Points
-> "I chose ChromaDB for semantic search because keyword matching misses paraphrased questions. I validate every citation against actual docs to catch hallucinations. My confidence threshold is 0.6—anything below I escalate rather than guess."
-
----
-
 ## Contact & Support
 
-For questions or issues during the challenge:
+For questions or issues:
 1. Check `support_issues/output.csv` for example outputs
 2. Review `data/Index.md` for documentation structure
 3. Inspect agent logs for debugging (set `logging.level = DEBUG`)
